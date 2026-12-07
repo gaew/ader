@@ -1,0 +1,129 @@
+<title>เช็กความพร้อมก่อนฝึก StepMat 9</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, calm and reassuring for older adults
+   IDEA a nurse's pre-exercise checklist card, ticked one line at a time
+   PICTURE the checklist itself, large tick boxes, then a traffic-light result card
+   COLOUR white ground, deep teal ink panels, safe green, stop red
+   TYPE Prompt headings + Sarabun text
+   LAYOUT one column, max 640px, same on laptop and phone */
+:root{color-scheme:light dark;--bg:light-dark(#f4faf9,#0c1716);--card:light-dark(#ffffff,#132422);--ink:light-dark(#10201e,#e6f2f0);--mute:light-dark(#4a5f5c,#a9bfbb);--teal:light-dark(#00796b,#4fd1bd);--tealbg:light-dark(#e0f2ef,#183532);--line:light-dark(#cfe3df,#2a4542);--ok:light-dark(#2e7d32,#7bd683);--okbg:light-dark(#e8f5e9,#173320);--no:light-dark(#c62828,#ff8a80);--nobg:light-dark(#ffebee,#3a1a1a);--tick:light-dark(#fff3e0,#3a2a14);--tickline:light-dark(#ef6c00,#ffb74d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:18px/1.6 Sarabun,"Noto Sans Thai",Tahoma,sans-serif;margin:0;overflow-x:clip}
+.wrap{max-width:640px;margin:0 auto;padding-block:20px 48px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.head{background:var(--teal);color:#fff;border-radius:20px;padding:22px 22px 20px;display:flex;gap:16px;align-items:center}
+.head svg{flex:none;width:64px;height:64px}
+h1{font:700 clamp(24px,6vw,32px)/1.2 Prompt,sans-serif;margin:0}
+.head p{margin:4px 0 0;font-size:17px;opacity:.95}
+h2{font:600 22px/1.3 Prompt,sans-serif;margin:28px 0 6px}
+.hint{color:var(--mute);margin:0 0 12px;font-size:17px}
+.item{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px;cursor:pointer;transition:background .15s,border-color .15s}
+.item input{position:absolute;opacity:0;width:1px;height:1px}
+.box{flex:none;width:38px;height:38px;border:3px solid var(--teal);border-radius:10px;display:grid;place-items:center;background:var(--card);margin-top:2px}
+.box svg{width:24px;height:24px;opacity:0}
+.item.on{background:var(--tick);border-color:var(--tickline)}
+.item.on .box{background:var(--tickline);border-color:var(--tickline)}
+.item.on .box svg{opacity:1}
+.item:focus-within{outline:3px solid var(--teal);outline-offset:2px}
+.num{font:600 16px Prompt,sans-serif;color:var(--teal)}
+.txt b{font-weight:700}
+.none{border-style:dashed}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
+button,.go{font:600 19px Prompt,sans-serif;border:0;border-radius:14px;padding:14px 22px;min-height:56px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.primary{background:var(--teal);color:#fff;flex:1 1 220px}
+.ghost{background:transparent;color:var(--teal);border:2px solid var(--teal)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.result{border-radius:20px;padding:22px;margin-top:20px;border:3px solid}
+.result.ok{background:var(--okbg);border-color:var(--ok)}
+.result.no{background:var(--nobg);border-color:var(--no)}
+.rtop{display:flex;gap:14px;align-items:center}
+.rtop svg{flex:none;width:56px;height:56px}
+.result h3{font:700 clamp(22px,5.5vw,28px)/1.25 Prompt,sans-serif;margin:0}
+.result.ok h3{color:var(--ok)}.result.no h3{color:var(--no)}
+.result ul{margin:12px 0 0;padding-left:22px}
+.result p{margin:10px 0 0}
+.adv{background:var(--tick);border:2px solid var(--tickline);border-radius:14px;padding:12px 14px;margin-top:14px}
+.go{background:var(--ok);color:#fff;margin-top:14px;width:100%}
+.tips{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.tips li{background:var(--tealbg);border-radius:16px;padding:16px 16px 16px 66px;position:relative}
+.tips li span{position:absolute;left:14px;top:14px;width:40px;height:40px;border-radius:50%;background:var(--teal);color:#fff;font:700 20px/40px Prompt,sans-serif;text-align:center}
+.tips b{display:block;font:600 19px/1.35 Prompt,sans-serif;margin-bottom:2px}
+.foot{color:var(--mute);font-size:15px;margin-top:24px;text-align:center}
+@media(prefers-reduced-motion:reduce){.item{transition:none}}
+</style>
+
+<div class="wrap">
+  <div class="head">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="8" width="48" height="48" rx="8" fill="#fff" opacity=".22"/><g fill="#fff"><rect x="12" y="12" width="12" height="12" rx="3"/><rect x="26" y="12" width="12" height="12" rx="3" opacity=".6"/><rect x="40" y="12" width="12" height="12" rx="3"/><rect x="12" y="26" width="12" height="12" rx="3" opacity=".6"/><rect x="26" y="26" width="12" height="12" rx="3"/><rect x="40" y="26" width="12" height="12" rx="3" opacity=".6"/><rect x="12" y="40" width="12" height="12" rx="3"/><rect x="26" y="40" width="12" height="12" rx="3" opacity=".6"/><rect x="40" y="40" width="12" height="12" rx="3"/></g></svg>
+    <div><h1>เช็กความพร้อมก่อนฝึก</h1><p>StepMat 9 เสื่ออัจฉริยะก้าวมั่นคง ใช้เวลาไม่ถึง 1 นาที</p></div>
+  </div>
+
+  <h2>ข้อควรระวัง</h2>
+  <p class="hint">วันนี้มีข้อใดตรงกับคุณบ้าง ติ๊กได้มากกว่า 1 ข้อ</p>
+  <form id="f">
+    <div id="list"></div>
+    <label class="item none" id="noneRow"><input type="checkbox" id="q0"><span class="box"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="txt"><b>ไม่มีข้อใดตรงกับฉันเลย</b></span></label>
+    <div class="btns">
+      <button type="submit" class="primary" id="see" disabled>ดูผลประเมิน</button>
+      <button type="button" class="ghost" id="reset">ทำใหม่</button>
+    </div>
+  </form>
+  <div id="out" aria-live="polite"></div>
+
+  <h2>คำแนะนำในการฝึก</h2>
+  <ol class="tips">
+    <li><span>1</span><b>อบอุ่นร่างกายก่อนเริ่ม</b>อบอุ่นร่างกาย 5 นาทีก่อนเริ่ม และยืดเหยียดหลังทำ</li>
+    <li><span>2</span><b>เริ่มช้า ๆ จากท่าง่าย</b>ใช้ท่าง่ายก่อน แล้วค่อยเพิ่มความเร็วหรือจำนวนรอบ</li>
+    <li><span>3</span><b>ดื่มน้ำ และเลือกเวลาให้เหมาะ</b>ดื่มน้ำก่อนและหลังทำ ไม่ทำทันทีหลังอิ่มหรือตอนท้องว่างจัด</li>
+    <li><span>4</span><b>ทำสม่ำเสมอ พักได้เสมอ</b>ทำครั้งละ 15–30 นาที 3–5 วันต่อสัปดาห์ พักได้ทุกเมื่อที่เหนื่อย</li>
+  </ol>
+  <p class="foot">หากมีอาการผิดปกติระหว่างฝึก ให้หยุดทันทีและแจ้งผู้ดูแลหรือ อสม.<br>แบบเช็กนี้ไม่ได้เก็บข้อมูลของคุณ</p>
+</div>
+
+<script>
+{
+const Q=[
+ 'มีโรคหัวใจ ความดันสูงที่ยังคุมไม่ได้ หรือเพิ่งผ่าตัดข้อ/กระดูก <b>(ควรปรึกษาแพทย์ก่อน)</b>',
+ 'วัดความดันได้เกิน <b>160/100 มม.ปรอท</b> หรือรู้สึกไม่สบาย เป็นไข้ หรือเวียนศีรษะ',
+ 'มีอาการเจ็บหน้าอก ใจสั่น หายใจไม่ทัน หน้ามืด หรือปวดข้อมาก',
+ 'เคยหกล้มหรือทรงตัวไม่ดี <b>และวันนี้ไม่มี</b>ผู้ดูแลยืนอยู่ข้าง ๆ หรือราว/เก้าอี้ให้จับ',
+ 'พื้นลื่นหรือพื้นเปียก แผ่นวางไม่เรียบ หรือเลื่อนไปมา',
+ 'พื้นที่ทำกิจกรรม<b>แสงสว่างไม่พอ</b> หรือรอบแผ่น<b>โล่งไม่ถึง 1 เมตร</b>'
+];
+const tick='<svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const list=document.getElementById('list');
+list.innerHTML=Q.map((q,i)=>`<label class="item" id="row${i+1}"><input type="checkbox" id="q${i+1}"><span class="box">${tick}</span><span class="txt"><span class="num">ข้อ ${i+1}</span><br>${q}</span></label>`).join('');
+const boxes=Q.map((_,i)=>document.getElementById('q'+(i+1)));
+const none=document.getElementById('q0'),see=document.getElementById('see'),out=document.getElementById('out');
+const TRAIN='./';
+function sync(){
+  boxes.forEach(b=>b.closest('.item').classList.toggle('on',b.checked));
+  none.closest('.item').classList.toggle('on',none.checked);
+  see.disabled=!(none.checked||boxes.some(b=>b.checked));
+}
+boxes.forEach(b=>b.addEventListener('change',()=>{if(b.checked)none.checked=false;out.innerHTML='';sync();}));
+none.addEventListener('change',()=>{if(none.checked)boxes.forEach(b=>b.checked=false);out.innerHTML='';sync();});
+document.getElementById('f').addEventListener('submit',e=>{
+  e.preventDefault();
+  const hit=boxes.map((b,i)=>b.checked?i:-1).filter(i=>i>=0);
+  if(hit.length){
+    const env=hit.filter(i=>i===4||i===5),floor=env.length>0,onlyFloor=floor&&env.length===hit.length;
+    const head=onlyFloor?'เปลี่ยนพื้นที่ก่อน<br>เริ่มทำกิจกรรม':'วันนี้ไม่ควรเริ่มทำกิจกรรม<br>เพื่อความปลอดภัย';
+    const adv=floor?'<div class="adv"><b>ข้อ '+env.map(i=>i+1).join(' และ ')+': แนะนำให้เปลี่ยนพื้นที่ก่อนเริ่มทำกิจกรรม</b><br>เลือกพื้นที่แห้ง เรียบ ไม่ลื่น แสงสว่างเพียงพอ รอบแผ่นโล่งอย่างน้อย 1 เมตร และวางแผ่นให้แนบพื้น ไม่เลื่อนไปมา จากนั้นกลับมาเช็กใหม่</div>':'';
+    out.innerHTML=`<div class="result no"><div class="rtop"><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="#c62828"/><rect x="14" y="24" width="28" height="8" rx="3" fill="#fff"/></svg><h3>${head}</h3></div>${adv}
+    <p>คุณติ๊ก ${hit.length} ข้อ ได้แก่</p><ul>${hit.map(i=>'<li>ข้อ '+(i+1)+' '+Q[i].replace(/<[^>]+>/g,'')+'</li>').join('')}</ul>
+    <p>พักก่อน แจ้งผู้ดูแลหรือ อสม. แก้ไขสิ่งที่ติ๊กไว้ แล้วกลับมาเช็กใหม่อีกครั้ง หากมีอาการผิดปกติให้ปรึกษาแพทย์</p></div>`;
+  }else{
+    out.innerHTML=`<div class="result ok"><div class="rtop"><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="#2e7d32"/><path d="M15 29l9 9 17-19" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>พร้อมฝึกได้ค่ะ</h3></div>
+    <p>อย่าลืมอบอุ่นร่างกาย 5 นาที สวมรองเท้าที่กระชับ และหยุดทันทีถ้ารู้สึกผิดปกติ</p>
+    <a class="go" href="${TRAIN}" target="_blank" rel="noopener">ไปหน้าฝึก 9 ช่อง</a></div>`;
+  }
+  out.scrollIntoView({behavior:'smooth',block:'start'});
+});
+document.getElementById('reset').addEventListener('click',()=>{boxes.forEach(b=>b.checked=false);none.checked=false;out.innerHTML='';sync();window.scrollTo({top:0,behavior:'smooth'});});
+sync();
+}
+</script>

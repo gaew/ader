@@ -1,0 +1,142 @@
+<title>ผลการฝึก StepMat 9</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, encouraging, for older adults and their families
+   IDEA a progress report card handed back after each practice
+   PICTURE a sample report card: big percent ring, step counts, then a 5-day progress bar run
+   COLOUR pale lilac ground, deep purple header (matches the LINE results card), green good, red wrong
+   TYPE Prompt headings + Sarabun text
+   LAYOUT one column up to 720px: header, the results-link button, sample report card, history bars, how to read */
+:root{color-scheme:light dark;--bg:light-dark(#f8f3fb,#140f17);--card:light-dark(#fff,#211a26);--ink:light-dark(#21172a,#f1e9f6);--mute:light-dark(#6a5b75,#b9a9c4);--pu:light-dark(#7b1fa2,#ce93d8);--pubg:light-dark(#f3e5f5,#2e1f36);--line:light-dark(#e8d8f0,#3a2c42);--ok:light-dark(#2e7d32,#81c784);--no:light-dark(#c62828,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 Sarabun,"Noto Sans Thai",Tahoma,sans-serif;margin:0;overflow-x:clip}
+.wrap{max-width:720px;margin:0 auto;padding-block:18px 48px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.head{background:linear-gradient(120deg,#6a1b9a,#8e24aa);color:#fff;border-radius:20px;padding:22px}
+.head h1{font:700 clamp(26px,6vw,34px)/1.2 Prompt,sans-serif;margin:0}
+.head p{margin:6px 0 0;opacity:.95}
+.go{display:flex;flex-direction:column;line-height:1.3;align-items:center;justify-content:center;gap:10px;margin-top:16px;min-height:64px;border-radius:16px;background:#fff;color:#6a1b9a;font:700 21px Prompt,sans-serif;text-decoration:none;padding:12px 18px;text-align:center}
+.go.wait{background:rgba(255,255,255,.18);color:#fff;font-weight:600;font-size:17px;border:2px dashed rgba(255,255,255,.6)}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:18px;margin-top:16px}
+h2{font:600 21px/1.3 Prompt,sans-serif;margin:0 0 4px}
+.sub{color:var(--mute);font-size:15px;margin:0 0 12px}
+.tag{display:inline-block;background:var(--pubg);color:var(--pu);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;margin-left:6px;vertical-align:2px}
+.rep{display:grid;grid-template-columns:160px minmax(0,1fr);gap:18px;align-items:center}
+.ring{position:relative;width:160px;height:160px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring div{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ring b{font:700 40px/1 Prompt,sans-serif;color:var(--pu);display:block}
+.ring span{font-size:13px;color:var(--mute)}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kv div{background:var(--pubg);border-radius:12px;padding:10px 12px}
+.kv b{display:block;font:700 22px/1.2 Prompt,sans-serif}
+.kv span{font-size:14px;color:var(--mute)}
+.kv .g b{color:var(--ok)}.kv .r b{color:var(--no)}
+.grade{margin-top:12px;font-weight:600}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:64px minmax(0,1fr) 52px;gap:10px;align-items:center;font-size:15px}
+.track{height:22px;background:var(--pubg);border-radius:11px;overflow:hidden}
+.fill{height:100%;background:var(--pu);border-radius:11px}
+.bar b{text-align:right;font-variant-numeric:tabular-nums}
+.trend{margin-top:12px;color:var(--ok);font-weight:700}
+ul.lv{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+ul.lv li{display:flex;gap:12px;align-items:center}
+.dot{flex:none;width:58px;text-align:center;border-radius:999px;padding:3px 0;font-weight:700;color:#14301a;font-size:15px}
+ol.how{margin:0;padding-left:22px}
+ol.how li{margin-bottom:6px}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:16px}
+.links a{display:block;text-align:center;text-decoration:none;border:2px solid var(--pu);color:var(--pu);border-radius:14px;padding:12px;font:600 17px Prompt,sans-serif}
+.foot{color:var(--mute);font-size:14px;text-align:center;margin-top:20px}
+.drop{display:block;border:2.5px dashed var(--pu);border-radius:16px;padding:18px;text-align:center;cursor:pointer;background:var(--pubg);font:600 18px/1.4 Prompt,sans-serif;color:var(--pu)}
+.drop.over{background:var(--card)}
+.drop input{display:none}
+.msg{margin:10px 0 0;font-weight:600}.msg.ok{color:var(--ok)}.msg.no{color:var(--no)}
+.steps{margin:12px 0 0;padding-left:22px;color:var(--mute);font-size:15px}
+.who{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 4px}
+.who button{font:600 17px Prompt,sans-serif;padding:10px 16px;border-radius:12px;border:0;background:var(--pu);color:var(--card);cursor:pointer}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.pick button{font:600 16px Prompt,sans-serif;padding:8px 14px;border-radius:999px;border:1.5px solid var(--pu);background:var(--card);color:var(--pu);cursor:pointer}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:14px}.sum div{background:var(--pubg);border-radius:12px;padding:10px 12px}.sum b{display:block;font:700 20px/1.2 Prompt,sans-serif}.sum span{font-size:14px;color:var(--mute)}
+.who input{flex:1;min-width:180px;font:inherit;padding:10px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.live{margin:4px 0 0;display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mute)}
+.live i{width:9px;height:9px;border-radius:50%;background:var(--mute)}.live.on i{background:var(--ok)}
+.new{background:var(--pubg);color:var(--ok);border-radius:10px;padding:6px 12px;font-weight:700;margin:8px 0 0}
+.tbl{overflow-x:auto;margin-top:14px}
+.tbl table{width:100%;border-collapse:collapse;font-size:15px}
+.tbl th,.tbl td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.tbl th:nth-child(-n+2),.tbl td:nth-child(-n+2){text-align:left}
+.empty{color:var(--mute);margin:6px 0 0}
+@media(max-width:520px){.rep{grid-template-columns:1fr;justify-items:center}.kv{width:100%}}
+</style>
+
+<div class="wrap">
+  <header class="head">
+    <h1>ผลการฝึก</h1>
+    <p>ดูว่าก้าวถูกกี่ก้าว ผิดกี่ก้าว และพัฒนาขึ้นแค่ไหน ทุกครั้งที่ฝึกเสื่อ StepMat 9</p>
+    <a class="go" href="./#results" target="_blank" rel="noopener">📊 ดูผลการฝึกจริง<br><span style="font:600 15px Sarabun,sans-serif">พิมพ์ชื่อผู้เข้าฝึก ดูผลย้อนหลังได้ • อัปเดตอัตโนมัติ</span></a>
+  </header>
+
+  <section class="card">
+    <h2>รายงานผลหลังฝึกแต่ละครั้ง <span class="tag">ตัวอย่าง</span></h2>
+    <p class="sub">ท่าที่ 3 ก้าวรูปกากบาท • ฝึก 5 นาที</p>
+    <div class="rep">
+      <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--pubg)" stroke-width="14"/><circle id="arc" cx="60" cy="60" r="50" fill="none" stroke="var(--pu)" stroke-width="14" stroke-linecap="round"/></svg><div><p style="margin:0"><b id="pct"></b><span>ก้าวถูกต้อง</span></p></div></div>
+      <div class="kv" id="kv"></div>
+    </div>
+    <p class="grade" id="grade"></p>
+  </section>
+
+  <section class="card">
+    <h2>ประวัติการฝึก <span class="tag">ตัวอย่าง</span></h2>
+    <p class="sub">ร้อยละก้าวที่ถูกต้อง 5 ครั้งล่าสุด</p>
+    <div class="bars" id="bars"></div>
+    <p class="trend" id="trend"></p>
+  </section>
+
+  <section class="card">
+    <h2>ระดับผลการฝึก</h2>
+    <p class="sub">คิดจากร้อยละของก้าวที่ถูกต้อง</p>
+    <ul class="lv">
+      <li><span class="dot" style="background:#2fd27a">≥ 90%</span><span><b>ดีมาก</b> ก้าวแม่น ลองเพิ่มความเร็วหรือเปลี่ยนท่าที่ยากขึ้น</span></li>
+      <li><span class="dot" style="background:#9be15d">70–89%</span><span><b>ดี</b> ฝึกท่าเดิมต่อให้คล่อง</span></li>
+      <li><span class="dot" style="background:#ffd23f">50–69%</span><span><b>พอใช้</b> ก้าวช้าลง ดูช่องให้ชัดก่อนก้าว</span></li>
+      <li><span class="dot" style="background:#ff8a95">&lt; 50%</span><span><b>ควรฝึกเพิ่ม</b> กลับไปฝึกท่าที่ง่ายกว่า และมีผู้ดูแลอยู่ข้าง ๆ</span></li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>อ่านผลอย่างไร</h2>
+    <ol class="how">
+      <li><b>จำนวนก้าวทั้งหมด</b> คือก้าวที่เหยียบลงบนเสื่อในครั้งนั้น</li>
+      <li><b>ก้าวถูกต้อง</b> คือเหยียบช่องที่กำหนดด้วยเท้าข้างที่บอก</li>
+      <li><b>ก้าวผิดตำแหน่ง</b> คือเหยียบผิดช่อง หรือใช้เท้าผิดข้าง</li>
+      <li><b>เทียบครั้งก่อน</b> ให้ดูท่าเดียวกัน ฝึกท่าละ 3 สัปดาห์แล้วค่อยเปลี่ยนท่าถัดไป</li>
+      <li>ร้อยละที่เพิ่มขึ้น และเวลาเฉลี่ยต่อก้าวที่ลดลง แปลว่าทรงตัวและก้าวได้ดีขึ้น</li>
+    </ol>
+  </section>
+
+  <div class="links">
+    <a href="./" target="_blank" rel="noopener">เริ่มฝึก 9 ช่อง</a>
+    <a href="exercises_gallery.html" target="_blank" rel="noopener">ดูท่าฝึก 9 ช่อง</a>
+    <a href="readiness_check.html" target="_blank" rel="noopener">เช็กความพร้อมก่อนฝึก</a>
+  </div>
+  <p class="foot">ตัวเลขที่มีป้าย “ตัวอย่าง” ใช้สาธิตการอ่านผล ผลจริงของแต่ละคนดูได้จากปุ่มด้านบน</p>
+</div>
+
+<script>
+{
+const R={total:120,ok:110,bad:10,min:5,spm:24};
+const pct=Math.round(R.ok/R.total*1000)/10;
+document.getElementById('pct').textContent=Math.round(pct)+'%';
+const arc=document.getElementById('arc'),C=2*Math.PI*50;
+arc.setAttribute('stroke-dasharray',`${C*pct/100} ${C}`);
+const kv=[['','จำนวนก้าวทั้งหมด',R.total+' ก้าว'],['g','ก้าวถูกต้อง',R.ok+' ก้าว'],['r','ก้าวผิดตำแหน่ง',R.bad+' ก้าว'],['','ก้าวต่อนาที',R.spm]];
+document.getElementById('kv').innerHTML=kv.map(([c,l,v])=>`<div class="${c}"><b>${v}</b><span>${l}</span></div>`).join('');
+const g=pct>=90?'ดีมาก':pct>=70?'ดี':pct>=50?'พอใช้':'ควรฝึกเพิ่ม';
+document.getElementById('grade').textContent=`ระดับ: ${g} • เทียบครั้งก่อน ▲ +2%`;
+
+const H=[['25 พ.ย.',83],['26 พ.ย.',87],['27 พ.ย.',88],['28 พ.ย.',90],['29 พ.ย.',92]];
+document.getElementById('bars').innerHTML=H.map(([d,p])=>`<div class="bar"><span>${d}</span><div class="track"><div class="fill" style="width:${p}%"></div></div><b>${p}%</b></div>`).join('');
+document.getElementById('trend').textContent=`▲ ดีขึ้น ${H[H.length-1][1]-H[0][1]}% ใน ${H.length} ครั้ง`;
+}
+</script>

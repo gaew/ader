@@ -1,0 +1,61 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>ท่าฝึก 9 ช่อง StepMat 9</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@600;700&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, warm and friendly for older adults and families
+   IDEA the exercise cards a coach hands out, one per pattern
+   PICTURE the nine exercise pattern cards themselves, shown large
+   COLOUR cool pale-blue ground, blue header band, page colours from the images
+   TYPE Prompt headings + Sarabun text
+   LAYOUT header band, chip row to jump to a page, then pages stacked in one column up to 760px */
+:root{color-scheme:light dark;--bg:light-dark(#f2f7fd,#0e141b);--ink:light-dark(#18222e,#e6eef7);--mute:light-dark(#5a6878,#a9b8c8);--card:light-dark(#ffffff,#18212b);--line:light-dark(#d3e2f3,#2b3a4a);--or:light-dark(#1e88e5,#64b5f6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 Sarabun,"Noto Sans Thai",Tahoma,sans-serif;margin:0;overflow-x:clip}
+.top{background:linear-gradient(120deg,#1565c0,#1e88e5);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 32px);padding-bottom:28px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:760px;margin:0 auto}
+h1{font:700 clamp(28px,6vw,40px)/1.15 Prompt,sans-serif;margin:0;letter-spacing:-.01em}
+.top p{margin:8px 0 0;font-size:18px;opacity:.96}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding-block:10px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;max-width:760px;margin:0 auto}
+.chips a{flex:none;text-decoration:none;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;font:600 15px/1.2 Prompt,sans-serif;white-space:nowrap}
+.chips a:hover,.chips a:focus-visible{border-color:var(--or);color:var(--or);outline:none}
+main{padding-block:20px 40px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.pg{max-width:760px;margin:0 auto 28px;scroll-margin-top:72px}
+.pg h2{font:600 20px/1.3 Prompt,sans-serif;margin:0 0 10px;display:flex;gap:10px;align-items:center}
+.n{flex:none;width:32px;height:32px;border-radius:50%;background:var(--or);color:#fff;display:grid;place-items:center;font-size:16px}
+.pg a.img{display:block;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#fff;aspect-ratio:1/1}
+.pg img{display:block;width:100%;height:100%}
+.foot{max-width:760px;margin:0 auto;color:var(--mute);font-size:15px;text-align:center}
+</style>
+
+<header class="top"><div class="wrap">
+  <h1>ท่าฝึกตาราง 9 ช่อง</h1>
+  <p>ผังตาราง 9 ช่อง และท่าฝึก 8 ท่า • ซ = เท้าซ้าย ข = เท้าขวา • แตะภาพเพื่อดูขนาดเต็ม</p>
+</div></header>
+<nav><div class="chips" id="chips"></div></nav>
+<main id="list"></main>
+<p class="foot">StepMat 9 เสื่ออัจฉริยะก้าวมั่นคง • เริ่มจากท่าง่าย ก้าวช้า ๆ และมีผู้ดูแลอยู่ข้าง ๆ<br><a href="./" target="_blank" rel="noopener" style="color:var(--or)">เริ่มฝึก 9 ช่อง</a> • <a href="readiness_check.html" target="_blank" rel="noopener" style="color:var(--or)">เช็กความพร้อมก่อนฝึก</a></p>
+
+<script>
+{
+const P=[
+ ['grid_overview','ผังตาราง','ผังตาราง 9 ช่อง และวิธีฝึก'],
+ ['ex1','ท่า 1','ท่าที่ 1 ก้าวขึ้น-ลง'],
+ ['ex2','ท่า 2','ท่าที่ 2 ก้าวออกด้านข้าง'],
+ ['ex3','ท่า 3','ท่าที่ 3 ก้าวรูปกากบาท'],
+ ['ex4','ท่า 4','ท่าที่ 4 ก้าวข้าวหลามตัด'],
+ ['ex5','ท่า 5','ท่าที่ 5 ก้าวทแยงรัศมีดาว'],
+ ['ex6','ท่า 6','ท่าที่ 6 ก้าวทแยงรูปตัววี'],
+ ['ex7','ท่า 7','ท่าที่ 7 ก้าวสามเหลี่ยม'],
+ ['ex8','ท่า 8','ท่าที่ 8 ก้าว-ชิด สามเหลี่ยมซ้อน']
+];
+document.getElementById('chips').innerHTML=P.map((p,i)=>`<a href="#p${i+1}">${p[1]}</a>`).join('');
+document.getElementById('list').innerHTML=P.map((p,i)=>`<section class="pg" id="p${i+1}"><h2><span class="n">${i?i:'▦'}</span>${p[2]}</h2><a class="img" href="img/${p[0]}.jpg" target="_blank" rel="noopener"><img src="img/${p[0]}.jpg" alt="${p[2]}" width="1040" height="1040" ${i>1?'loading="lazy"':''}></a></section>`).join('');
+const go=()=>{const m=/^#(p[1-9])$/.exec(location.hash);if(m){const el=document.getElementById(m[1]);el&&el.scrollIntoView();}};
+addEventListener('hashchange',go);go();
+}
+</script>
+
+</body></html>

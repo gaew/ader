@@ -1,0 +1,14 @@
+[Unit]
+Description=StepMat 9 results API (/ader/api)
+After=network.target
+
+[Service]
+User=www-data
+Group=www-data
+Environment=ADER_DB=/var/lib/ader/results.db
+Environment=ADER_PORT=8099
+ExecStart=/usr/bin/python3 /opt/ader/server/api.py
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
