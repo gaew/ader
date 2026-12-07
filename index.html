@@ -180,15 +180,34 @@
   #exBig { margin-top:12px; display:none; }
   #exBig img { display:block; width:100%; max-width:520px; margin:0 auto; border-radius:12px; }
   #timeBtns button { padding:12px 2px; }
+  #resView .rv-adminbtn { background:transparent; color:var(--muted); border:1px solid var(--line); border-radius:999px; font-size:13px; font-weight:400; padding:5px 12px; margin-left:8px; vertical-align:middle; }
+  #resView #rvAdminBar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:12px 0 4px; }
+  #resView #rvAdminBar[hidden], #resView #rvDayBar[hidden] { display:none; }
+  #resView .rv-badge { background:#3a2f0b; color:#ffd23f; border-radius:999px; padding:6px 12px; font-weight:700; font-size:14px; }
+  #resView .rv-tabs { display:flex; gap:6px; }
+  #resView .rv-tabs button { background:var(--panel); color:var(--text); border:1px solid var(--line); }
+  #resView .rv-tabs button.on { background:#7c8cff; color:#fff; border-color:#7c8cff; }
+  #resView #rvDayBar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:12px 0 4px; }
+  #resView #rvDayBar button { background:var(--panel); color:var(--text); border:1px solid var(--line); }
+  #resView input[type=date], #resView input[type=password] { font-size:18px; padding:10px 12px; border-radius:10px; background:var(--panel); color:var(--text); border:1px solid var(--line); }
+  #resView input[type=password] { flex:1; min-width:160px; }
+  #resView td a.rv-name { color:var(--text); text-decoration:underline; cursor:pointer; }
   #resView .rv-back { display:inline-block; margin:10px 0 2px; color:var(--text); text-decoration:none; border:1px solid var(--line); border-radius:999px; padding:8px 14px; font-size:16px; }
 </style>
 </head>
 <body>
 <div id="resView" hidden>
   <h1>📊 ผลการฝึก StepMat 9</h1>
-  <a class="rv-back" href="#" id="rvBack">← กลับไปหน้าฝึก</a>
+  <a class="rv-back" href="#" id="rvBack">← กลับไปหน้าฝึก</a><button type="button" id="rvAdminBtn" class="rv-adminbtn">🔒 แอดมิน</button>
+  <div id="rvAdminLogin" class="rv-card" hidden><b id="rvAdminTitle">เข้าสู่ระบบแอดมิน</b>
+    <form id="rvAdminForm"><input type="password" id="rvPass" placeholder="รหัสผ่านแอดมิน" autocomplete="current-password"><input type="password" id="rvPass2" placeholder="ยืนยันรหัสผ่าน" autocomplete="new-password" hidden><button type="submit">เข้าสู่ระบบ</button><button type="button" id="rvAdminCancel" style="background:var(--panel);color:var(--text);border:1px solid var(--line)">ยกเลิก</button></form>
+    <div class="muted" id="rvAdminMsg"></div></div>
+  <div id="rvAdminBar" hidden><span class="rv-badge">👑 โหมดแอดมิน • เห็นผลทุกคน</span>
+    <div class="rv-tabs"><button type="button" data-v="person" class="on">👤 รายบุคคล</button><button type="button" data-v="day">📅 รายวัน</button></div>
+    <button type="button" id="rvAdminOut" class="rv-adminbtn">ออกจากโหมดแอดมิน</button></div>
   <div class="muted" id="resStatus">กำลังเชื่อมต่อ…</div>
-  <form id="resFind"><input type="text" id="resWho" list="resNames" placeholder="พิมพ์ชื่อผู้เข้าฝึก" autocomplete="off" aria-label="ชื่อผู้เข้าฝึก"><datalist id="resNames"></datalist><button type="submit">🔍 ดูผล</button></form>
+  <div id="rvDayBar" hidden><button type="button" id="rvDayPrev">◀</button><input type="date" id="rvDay"><button type="button" id="rvDayNext">▶</button><button type="button" id="rvDayToday">วันนี้</button></div>
+  <form id="resFind"><input type="text" id="resWho" placeholder="พิมพ์ชื่อ–นามสกุลของคุณ" autocomplete="off" aria-label="ชื่อผู้เข้าฝึก"><datalist id="resNames"></datalist><button type="submit">🔍 ดูผล</button></form>
   <div id="resBody"></div>
   <div class="rv-card" hidden><b>นำเข้าผลจากไฟล์ CSV</b> <span class="muted">(สำหรับครั้งที่ฝึกจากไฟล์ในเครื่อง)</span>
     <label class="rv-drop" style="margin-top:10px">📥 แตะเพื่อเลือกไฟล์ CSV ที่ได้จากปุ่มบันทึกในโปรแกรมฝึก<input type="file" id="resFile" accept=".csv,text/csv" multiple></label>
@@ -2020,25 +2039,42 @@ requestAnimationFrame(loop);
 
 /* ================= ผลการฝึกออนไลน์: ส่งผลแต่ละครั้งไปหน้า #results ================= */
 /* ===== ที่เก็บผลบนเซิร์ฟเวอร์ (แทนฐานข้อมูลของ claude.ai) — API: GET api/sessions, PUT api/sessions/{id} ===== */
+let rvToken = (() => { try { return sessionStorage.getItem('stepmat9-adminToken') || ''; } catch (e) { return ''; } })();
+const rvIsAdmin = () => !!rvToken;
+function rvQuery() {   // แอดมิน: ผลทุกคน • คนทั่วไป: เฉพาะชื่อที่พิมพ์ (ตรงทั้งชื่อ)
+  if (rvIsAdmin()) return '';
+  const n = String(resSel || '').replace(/\s+/g, ' ').trim();
+  return n ? '?name=' + encodeURIComponent(n) : null;
+}
 function makeServerDb(api) {
   const fail = r => { const e = new Error('HTTP ' + r.status); e.code = 'http-' + r.status; throw e; };
   const query = {
     doc: id => ({ set: async o => { const r = await fetch(api + '/' + encodeURIComponent(id), { method:'PUT', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(o) }); if (!r.ok) fail(r); } }),
     orderBy: () => query, limit: () => query,
     onSnapshot(cb, errCb) {
-      let prev = null, stop = false, errShown = false;
+      let prev = null, stop = false, errShown = false, timer = null, gen = 0;
       const tick = async () => {
         if (stop) return;
+        clearTimeout(timer); const my = ++gen;
         try {
-          const r = await fetch(api, { cache:'no-store' }); if (!r.ok) fail(r);
-          const rows = await r.json(), wrap = d => ({ id: String(d.id), data: () => d });
+          const q = rvQuery();
+          let rows = [];
+          if (q !== null) {
+            const r = await fetch(api + q, { cache:'no-store', headers: rvToken ? { 'X-Admin-Token': rvToken } : {} });
+            if (r.status === 403 && rvToken) { rvSetToken(''); }
+            if (!r.ok) fail(r);
+            rows = await r.json();
+          }
+          if (my !== gen) return;
+          const wrap = d => ({ id: String(d.id), data: () => d });
           const changes = prev ? rows.filter(d => prev.get(String(d.id)) !== JSON.stringify(d)).map(d => ({ type: prev.has(String(d.id)) ? 'modified' : 'added', doc: wrap(d) })) : [];
           if (!prev || changes.length || rows.length !== prev.size) cb({ docs: rows.map(wrap), docChanges: () => changes });
           prev = new Map(rows.map(d => [String(d.id), JSON.stringify(d)])); errShown = false;
-        } catch (e) { if (!errShown && errCb) errCb(e); errShown = true; }
-        setTimeout(tick, 5000);
+        } catch (e) { if (my !== gen) return; if (!errShown && errCb) errCb(e); errShown = true; }
+        timer = setTimeout(tick, 5000);
       };
-      tick(); return () => { stop = true; };
+      query.kick = () => { prev = null; tick(); };
+      tick(); return () => { stop = true; clearTimeout(timer); };
     }
   };
   return { collection: () => query };
@@ -2077,27 +2113,41 @@ function startResView() {
   resSub = sharedDb.collection('sessions').orderBy('startISO', 'desc').limit(2000).onSnapshot(snap => {
     clearTimeout(t);
     if (!resFirst) { const add = snap.docChanges().find(c => c.type !== 'removed'); if (add) { const d = add.doc.data(); resNewId = add.doc.id; if (d && d.trainee && (!rvNorm(resSel) || rvNorm(resSel) === rvNorm(d.trainee))) { resSel = d.trainee; if (document.activeElement !== $('resWho')) $('resWho').value = resSel; } } }
-    resFirst = false;
+    resFirst = false; rvLoaded = true;
     resRows = snap.docs.map(d => d.data()).filter(d => d && d.trainee && d.startISO);
     renderRes();
   }, err => { clearTimeout(t); $('resStatus').textContent = 'ดูผลไม่ได้ (' + ((err && err.code) || 'error') + ')'; });
 }
-let resSel = '';
+let resSel = '', rvLoaded = false, rvView = 'person';
 const rvNorm = s => String(s || '').replace(/\s+/g, ' ').trim().toLowerCase();
 const rvPick = l => `<div class="rv-pick">${l.map(n => `<button type="button" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div>`;
 function renderRes() {
-  const names = [...new Set(resRows.map(r => String(r.trainee)))].sort((a,b) => a.localeCompare(b,'th'));
+  const admin = rvIsAdmin();
+  $('rvAdminBar').hidden = !admin; $('rvAdminBtn').hidden = admin || !$('rvAdminLogin').hidden;
+  document.querySelectorAll('#rvAdminBar .rv-tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === rvView));
+  $('resFind').hidden = admin && rvView === 'day'; $('rvDayBar').hidden = !(admin && rvView === 'day');
+  $('resWho').setAttribute('list', admin ? 'resNames' : '');
+  $('resWho').placeholder = admin ? 'พิมพ์ชื่อผู้เข้าฝึก (บางส่วนก็ได้)' : 'พิมพ์ชื่อ–นามสกุลของคุณ';
+  const names = admin ? [...new Set(resRows.map(r => String(r.trainee)))].sort((a,b) => a.localeCompare(b,'th')) : [];
   $('resNames').innerHTML = names.map(n => `<option value="${esc(n)}">`).join('');
-  $('resStatus').textContent = resRows.length ? `● อัปเดตอัตโนมัติ • ผลทั้งหมด ${resRows.length} ครั้ง จาก ${names.length} คน` : 'ยังไม่มีผลการฝึก ผลจะขึ้นที่นี่ทันทีเมื่อฝึกจบแต่ละครั้ง';
   const B = $('resBody');
-  if (!resRows.length) { B.innerHTML = ''; return; }
+  if (admin) {
+    $('resStatus').textContent = resRows.length ? `● อัปเดตอัตโนมัติ • ผลทั้งหมด ${resRows.length} ครั้ง จาก ${names.length} คน` : 'ยังไม่มีผลการฝึก ผลจะขึ้นที่นี่ทันทีเมื่อฝึกจบแต่ละครั้ง';
+    if (rvView === 'day') { renderDay(); return; }
+    if (!resRows.length) { B.innerHTML = ''; return; }
+  } else {
+    $('resStatus').textContent = '● อัปเดตอัตโนมัติ • ผลจะขึ้นทันทีเมื่อฝึกจบแต่ละครั้ง';
+    if (!rvNorm(resSel)) { B.innerHTML = '<div class="rv-card">พิมพ์ชื่อ–นามสกุลของคุณด้านบน แล้วกด 🔍 ดูผล<div class="muted" style="margin-top:6px">ใช้ชื่อเดียวกับที่ใช้ตอนฝึก</div></div>'; return; }
+    if (!resRows.length) { B.innerHTML = rvLoaded ? `<div class="rv-card">ยังไม่พบผลของ “${esc(resSel)}”<div class="muted" style="margin-top:6px">ตรวจให้พิมพ์ชื่อ–นามสกุลตรงกับที่ใช้ตอนฝึก</div></div>` : '<div class="rv-card">กำลังโหลดผล…</div>'; return; }
+  }
   const q = rvNorm(resSel);
   if (!q) { B.innerHTML = `<div class="rv-card">พิมพ์ชื่อผู้เข้าฝึกด้านบน หรือแตะชื่อ${rvPick(names)}</div>`; return; }
   let hit = names.filter(n => rvNorm(n) === q); if (!hit.length) hit = names.filter(n => rvNorm(n).includes(q));
+  if (!admin) hit = [...new Set(resRows.map(r => String(r.trainee)))].slice(0, 1);
   if (!hit.length) { B.innerHTML = `<div class="rv-card">ไม่พบชื่อ “${esc(resSel)}” ลองพิมพ์บางส่วนของชื่อ หรือแตะชื่อ${rvPick(names)}</div>`; return; }
   if (hit.length > 1) { B.innerHTML = `<div class="rv-card">พบ ${hit.length} ชื่อที่ตรงกับ “${esc(resSel)}” แตะชื่อที่ต้องการ${rvPick(hit)}</div>`; return; }
   const who = hit[0];
-  const mine = resRows.filter(r => String(r.trainee) === who).sort((a,b) => String(b.startISO).localeCompare(String(a.startISO)));
+  const mine = resRows.filter(r => admin ? String(r.trainee) === who : true).sort((a,b) => String(b.startISO).localeCompare(String(a.startISO)));
   const L = mine[0], prev = mine.find((r,i) => i > 0 && r.exercise === L.exercise);
   const g = gradeOf(+L.pct || 0), isNew = resNewId && String(L.id) === String(resNewId);
   const pv = mine.map(r => +r.pct).filter(n => isFinite(n)), avgPct = pv.length ? Math.round(pv.reduce((a,b) => a+b, 0) / pv.length * 10) / 10 : '–';
@@ -2129,9 +2179,77 @@ function renderRes() {
       ${mine.map(r => `<tr><td>${fmtDate(r.startISO)} ${fmtTime(r.startISO)}</td><td>${esc(shortEx(r.exercise))}</td><td>${mmss(+r.durationSec || 0)}</td><td>${esc(r.total)}</td><td style="color:var(--ok)">${esc(r.ok)}</td><td style="color:var(--bad)">${esc(r.bad)}</td><td><b>${esc(r.pct)}%</b></td></tr>`).join('')}
     </table></div></div>`;
 }
-$('resBody').addEventListener('click', e => { const b = e.target.closest('.rv-pick button'); if (b) { resSel = b.dataset.n; $('resWho').value = resSel; resNewId = null; renderRes(); } });
-$('resFind').onsubmit = e => { e.preventDefault(); resSel = $('resWho').value; resNewId = null; renderRes(); $('resWho').blur(); };
-$('resWho').addEventListener('change', () => { resSel = $('resWho').value; resNewId = null; renderRes(); });
+function rvKick() { if (!rvIsAdmin()) { resRows = []; rvLoaded = false; resFirst = true; } if (resSub && sharedDb) { const q = sharedDb.collection('sessions'); if (q.kick) q.kick(); } }
+function rvSetName(n) { const changed = rvNorm(n) !== rvNorm(resSel); resSel = n; $('resWho').value = n; resNewId = null; if (changed) rvKick(); renderRes(); }
+$('resBody').addEventListener('click', e => {
+  const b = e.target.closest('.rv-pick button[data-n], a.rv-name'); if (!b) return;
+  e.preventDefault(); rvView = 'person'; rvSetName(b.dataset.n); window.scrollTo(0, 0);
+});
+$('resFind').onsubmit = e => { e.preventDefault(); rvSetName($('resWho').value); $('resWho').blur(); };
+$('resWho').addEventListener('change', () => rvSetName($('resWho').value));
+
+/* ---- แอดมิน: ดูผลทุกคน และดูรายวัน ---- */
+function rvSetToken(t) {
+  rvToken = t || ''; try { t ? sessionStorage.setItem('stepmat9-adminToken', t) : sessionStorage.removeItem('stepmat9-adminToken'); } catch (e) {}
+  resRows = []; rvLoaded = false; resFirst = true; if (!t) { rvView = 'person'; resSel = ''; $('resWho').value = ''; }
+  rvKick(); renderRes();
+}
+let rvSetup = false;
+$('rvAdminBtn').onclick = async () => {
+  $('rvAdminLogin').hidden = false; $('rvAdminBtn').hidden = true; $('rvAdminMsg').textContent = ''; $('rvPass').value = $('rvPass2').value = '';
+  try { const r = await fetch('api/admin/status', { cache:'no-store' }); rvSetup = !(await r.json()).set; } catch (e) { rvSetup = false; }
+  $('rvPass2').hidden = !rvSetup;
+  $('rvAdminTitle').textContent = rvSetup ? 'ตั้งรหัสผ่านแอดมินครั้งแรก (อย่างน้อย 4 ตัว)' : 'เข้าสู่ระบบแอดมิน';
+  $('rvPass').focus();
+};
+$('rvAdminCancel').onclick = () => { $('rvAdminLogin').hidden = true; renderRes(); };
+$('rvAdminForm').onsubmit = async e => {
+  e.preventDefault();
+  const pw = $('rvPass').value, msg = $('rvAdminMsg');
+  if (rvSetup && pw !== $('rvPass2').value) { msg.textContent = 'ยืนยันรหัสผ่านไม่ตรงกัน'; return; }
+  msg.textContent = 'กำลังตรวจสอบ…';
+  try {
+    const r = await fetch(rvSetup ? 'api/admin/setup' : 'api/admin/login', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ password: pw }) });
+    if (r.status === 401) { msg.textContent = 'รหัสผ่านไม่ถูกต้อง'; $('rvPass').value = ''; return; }
+    if (r.status === 400) { msg.textContent = 'รหัสผ่านต้องยาวอย่างน้อย 4 ตัว'; return; }
+    if (!r.ok) { msg.textContent = 'เข้าสู่ระบบไม่สำเร็จ (' + r.status + ')'; return; }
+    const j = await r.json();
+    $('rvAdminLogin').hidden = true; rvSetToken(j.token);
+  } catch (err) { msg.textContent = 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้'; }
+};
+$('rvAdminOut').onclick = () => rvSetToken('');
+document.querySelectorAll('#rvAdminBar .rv-tabs button').forEach(b => b.onclick = () => { rvView = b.dataset.v; renderRes(); });
+const rvDayKey = iso => { const d = new Date(iso); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
+$('rvDay').value = rvDayKey(new Date().toISOString());
+const rvShiftDay = n => { const d = new Date($('rvDay').value + 'T12:00:00'); d.setDate(d.getDate() + n); $('rvDay').value = rvDayKey(d.toISOString()); renderRes(); };
+$('rvDayPrev').onclick = () => rvShiftDay(-1); $('rvDayNext').onclick = () => rvShiftDay(1);
+$('rvDayToday').onclick = () => { $('rvDay').value = rvDayKey(new Date().toISOString()); renderRes(); };
+$('rvDay').onchange = () => renderRes();
+function renderDay() {
+  const B = $('resBody'), day = $('rvDay').value;
+  const rows = resRows.filter(r => rvDayKey(r.startISO) === day).sort((a,b) => String(a.startISO).localeCompare(String(b.startISO)));
+  const label = day ? fmtDate(day + 'T12:00:00') : '';
+  const days = [...new Set(resRows.map(r => rvDayKey(r.startISO)))].sort().reverse().slice(0, 14);
+  const dayPick = days.length ? `<div class="rv-pick">${days.map(d => `<button type="button" data-day="${d}">${esc(fmtDate(d + 'T12:00:00'))}</button>`).join('')}</div>` : '';
+  if (!rows.length) { B.innerHTML = `<div class="rv-card">วันที่ ${esc(label)} ยังไม่มีผลการฝึก${days.length ? '<div class="muted" style="margin-top:8px">วันที่มีการฝึกล่าสุด</div>' + dayPick : ''}</div>`; return; }
+  const people = [...new Set(rows.map(r => String(r.trainee)))];
+  const pv = rows.map(r => +r.pct).filter(n => isFinite(n)), avg = pv.length ? Math.round(pv.reduce((a,b) => a+b, 0) / pv.length * 10) / 10 : '–';
+  const steps = rows.reduce((a,r) => a + (+r.total || 0), 0), secs = rows.reduce((a,r) => a + (+r.durationSec || 0), 0);
+  B.innerHTML = `<div class="rv-card"><h1 style="font-size:24px;margin-top:0">📅 ${esc(label)}</h1>
+    <div class="rv-grid">
+      <div><b>${people.length} คน</b><span>ผู้เข้าฝึก</span></div>
+      <div><b>${rows.length} ครั้ง</b><span>จำนวนครั้งที่ฝึก</span></div>
+      <div><b>${esc(avg)}%</b><span>ถูกต้องเฉลี่ย</span></div>
+      <div><b>${steps}</b><span>ก้าวทั้งหมด</span></div>
+      <div><b>${mmss(secs)}</b><span>เวลาฝึกรวม</span></div>
+    </div></div>
+    <div class="rv-card"><b>ผลการฝึกวันนี้ทุกคน</b> <span class="muted">(แตะชื่อเพื่อดูประวัติ)</span><div class="rv-scroll"><table>
+      <tr><th>เวลา</th><th>ชื่อ</th><th style="text-align:left">ท่า</th><th>เวลาฝึก</th><th>ก้าว</th><th>ถูก</th><th>ผิด</th><th>%</th></tr>
+      ${rows.map(r => `<tr><td>${fmtTime(r.startISO)}</td><td><a class="rv-name" href="#" data-n="${esc(r.trainee)}">${esc(r.trainee)}</a></td><td style="text-align:left">${esc(shortEx(r.exercise))}</td><td>${mmss(+r.durationSec || 0)}</td><td>${esc(r.total)}</td><td style="color:var(--ok)">${esc(r.ok)}</td><td style="color:var(--bad)">${esc(r.bad)}</td><td><b style="color:${gradeOf(+r.pct || 0)[1]}">${esc(r.pct)}%</b></td></tr>`).join('')}
+    </table></div></div>
+    <div class="rv-card"><b>วันที่มีการฝึกล่าสุด</b>${dayPick}</div>`;
+}
+$('resBody').addEventListener('click', e => { const b = e.target.closest('button[data-day]'); if (b) { $('rvDay').value = b.dataset.day; renderRes(); window.scrollTo(0, 0); } });
 /* ---- นำเข้า CSV ที่ส่งออกจากโปรแกรมฝึก (ไฟล์ในเครื่อง) ---- */
 function rvCSV(t) { t = t.replace(/^﻿/, ''); const out = []; let row = [], f = '', q = false;
   for (let i = 0; i < t.length; i++) { const c = t[i];
@@ -2239,7 +2357,7 @@ function popResult(r) {
   const row = shareFields(r);
   if (!resRows.some(x => String(x.id) === String(row.id))) resRows.unshift(row);
   resSel = String(r.trainee); resNewId = String(r.id);
-  setTimeout(() => { $('resWho').value = resSel; resForced = true; applyMode(); renderRes(); }, 3500);
+  setTimeout(() => { $('resWho').value = resSel; resForced = true; applyMode(); rvKick(); renderRes(); }, 3500);
 }
 
 /* ================= เสียงพูดไทยในตัว (ไม่ต้องพึ่งเสียงในเครื่อง) ================= */
