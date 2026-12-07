@@ -142,6 +142,7 @@
   #resView { max-width:760px; margin:0 auto; padding:20px 16px 48px; }
   body.resmode > *:not(#resView):not(script) { display:none !important; }
   body.resmode #resView { display:block !important; }
+  body.resonly #rvBack { display:none !important; }
   #resView h1 { font-size:28px; margin:0 0 4px; }
   #resView .rv-top { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:12px 0; }
   #resView select { font-size:18px; padding:10px; border-radius:10px; background:var(--panel); color:var(--text); border:1px solid var(--line); flex:1; min-width:200px; }
@@ -2113,7 +2114,8 @@ async function sharedBackfill() {
   for (const h of todo) { if (!await sharedPush(h)) break; }
 }
 let resForced = false;
-const isResMode = () => resForced || /^#results(\/|$)/.test(location.hash);
+const isResOnly = () => /^#results-only(\/|$)/.test(location.hash);   // ลิงก์แยก: ดูผลอย่างเดียว ไม่มีปุ่มกลับไปหน้าฝึก
+const isResMode = () => resForced || /^#results(\/|$)/.test(location.hash) || isResOnly();
 const gradeOf = p => p >= 90 ? ['ดีมาก','#2fd27a'] : p >= 70 ? ['ดี','#9be15d'] : p >= 50 ? ['พอใช้','#ffd23f'] : ['ควรฝึกเพิ่ม','#ff4d5e'];
 function startResView() {
   if (!sharedDb) { $('resStatus').textContent = 'ดูผลไม่ได้: ต้องเปิดผ่านลิงก์เว็บไซต์ (ไม่ใช่ไฟล์ในเครื่อง)'; return; }
@@ -2310,9 +2312,10 @@ $('resFile').onchange = async () => {
 };
 function applyMode() {
   const on = isResMode();
-  const m = location.hash.match(/^#results\/(.+)$/);
+  const m = location.hash.match(/^#results(?:-only)?\/(.+)$/);
   if (m) { let n = m[1]; try { n = decodeURIComponent(n); } catch (x) {} if (rvNorm(n) !== rvNorm(resSel)) { resSel = n; $('resWho').value = n; rvKick(); } }
   document.body.classList.toggle('resmode', on);
+  document.body.classList.toggle('resonly', isResOnly());
   $('resView').hidden = !on;
   if (on) { window.scrollTo(0, 0); startResView(); }
 }
