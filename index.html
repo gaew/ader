@@ -192,6 +192,8 @@
   #resView #rvAdminBar[hidden], #resView #rvDayBar[hidden] { display:none; }
   #resView .rv-badge { background:#3a2f0b; color:#ffd23f; border-radius:999px; padding:6px 12px; font-weight:700; font-size:14px; }
   #resView .rv-tabs { display:flex; gap:6px; }
+  #resView .rv-backup { flex-basis:100%; display:flex; gap:8px; align-items:center; flex-wrap:wrap; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:10px 12px; }
+  #resView .rv-backup button { background:#2fd27a; color:#08130c; font-size:15px; padding:8px 12px; }
   #resView .rv-tabs button { background:var(--panel); color:var(--text); border:1px solid var(--line); }
   #resView .rv-tabs button.on { background:#7c8cff; color:#fff; border-color:#7c8cff; }
   #resView #rvDayBar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:12px 0 4px; }
@@ -211,7 +213,10 @@
     <div class="muted" id="rvAdminMsg"></div></div>
   <div id="rvAdminBar" hidden><span class="rv-badge">👑 โหมดแอดมิน • เห็นผลทุกคน</span>
     <div class="rv-tabs"><button type="button" data-v="person" class="on">👤 รายบุคคล</button><button type="button" data-v="day">📅 รายวัน</button></div>
-    <button type="button" id="rvAdminOut" class="rv-adminbtn">ออกจากโหมดแอดมิน</button></div>
+    <button type="button" id="rvAdminOut" class="rv-adminbtn">ออกจากโหมดแอดมิน</button>
+    <div class="rv-backup"><b>💾 สำรองข้อมูลประวัติการฝึก</b>
+      <button type="button" id="rvBakCsv">⬇ Excel (CSV)</button><button type="button" id="rvBakJson">⬇ ไฟล์สำรองเต็ม (JSON)</button>
+      <span class="muted" id="rvBakMsg"></span></div></div>
   <div class="muted" id="resStatus">กำลังเชื่อมต่อ…</div>
   <div id="rvDayBar" hidden><button type="button" id="rvDayPrev">◀</button><input type="date" id="rvDay"><button type="button" id="rvDayNext">▶</button><button type="button" id="rvDayToday">วันนี้</button></div>
   <form id="resFind"><input type="text" id="resWho" placeholder="พิมพ์ชื่อ–นามสกุลของคุณ" autocomplete="off" aria-label="ชื่อผู้เข้าฝึก"><datalist id="resNames"></datalist><button type="submit">🔍 ดูผล</button></form>
@@ -2247,6 +2252,33 @@ $('rvAdminForm').onsubmit = async e => {
   } catch (err) { msg.textContent = 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้'; }
 };
 $('rvAdminOut').onclick = () => rvSetToken('');
+/* ---- ดาวน์โหลดสำรองข้อมูล (แอดมิน) ---- */
+const BAK_COLS = [['วันที่', r => r.startISO ? fmtDate(r.startISO) : ''], ['เวลาเริ่ม', r => r.startISO ? fmtTime(r.startISO) : ''],
+  ['ชื่อผู้ฝึก', r => r.trainee], ['ท่า', r => r.exercise], ['เป้าหมาย', r => r.target], ['ฝึกครบ', r => r.finished === false ? 'หยุดก่อนครบ' : 'ครบ'],
+  ['ก้าวทั้งหมด', r => r.total], ['ก้าวถูก', r => r.ok], ['ก้าวผิด', r => r.bad], ['ร้อยละถูกต้อง', r => r.pct], ['คะแนน(เต็ม100)', r => r.score],
+  ['เวลาฝึก(นาที:วินาที)', r => r.durationSec != null ? mmss(+r.durationSec) : ''], ['ก้าวต่อนาที', r => r.spm], ['เริ่ม(ISO)', r => r.startISO], ['รหัสครั้งที่ฝึก', r => r.id]];
+function bakSave(name, blob) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+}
+async function bakDownload(kind) {
+  const msg = $('rvBakMsg'); msg.textContent = 'กำลังเตรียมไฟล์…';
+  try {
+    const r = await fetch('api/backup', { cache:'no-store', headers:{ 'X-Admin-Token': rvToken } });
+    if (r.status === 403) { msg.textContent = 'หมดเวลาเข้าระบบแอดมิน กรุณาเข้าใหม่'; rvSetToken(''); return; }
+    if (!r.ok) throw new Error(r.status);
+    const rows = await r.json(), d = new Date(), stamp = d.getFullYear() + String(d.getMonth()+1).padStart(2,'0') + String(d.getDate()).padStart(2,'0');
+    if (kind === 'json') bakSave(`stepmat9-backup-${stamp}.json`, new Blob([JSON.stringify(rows, null, 1)], { type:'application/json' }));
+    else {
+      const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+      const csv = '\ufeff' + [BAK_COLS.map(c => q(c[0])).join(','), ...rows.map(row => BAK_COLS.map(c => q(c[1](row))).join(','))].join('\r\n');
+      bakSave(`stepmat9-history-${stamp}.csv`, new Blob([csv], { type:'text/csv;charset=utf-8' }));
+    }
+    msg.textContent = `✓ ดาวน์โหลดแล้ว ${rows.length} รายการ`;
+  } catch (e) { msg.textContent = 'ดาวน์โหลดไม่สำเร็จ ลองใหม่อีกครั้ง'; }
+}
+$('rvBakCsv').onclick = () => bakDownload('csv');
+$('rvBakJson').onclick = () => bakDownload('json');
 document.querySelectorAll('#rvAdminBar .rv-tabs button').forEach(b => b.onclick = () => { rvView = b.dataset.v; renderRes(); });
 const rvDayKey = iso => { const d = new Date(iso); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
 $('rvDay').value = rvDayKey(new Date().toISOString());

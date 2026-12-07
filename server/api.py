@@ -7,6 +7,7 @@
   GET  /api/admin/status    -> {"set": true/false}  (is an admin password set?)
   POST /api/admin/setup     -> {"password"} first time only, returns {"token"}
   POST /api/admin/login     -> {"password"} returns {"token"} (valid 12 hours)
+  GET  /api/backup          -> every session (no limit), oldest first - admin only
   GET  /api/health          -> "ok"
 
 Admin password hash: $ADER_ADMIN (default /var/lib/ader/admin.json).
@@ -90,6 +91,12 @@ class H(BaseHTTPRequestHandler):
         p = self._path()
         if p == "/api/health":
             return self._send(200, "ok", "text/plain")
+        if p == "/api/backup":
+            if not self._is_admin():
+                return self._send(403, '{"error":"admin only"}')
+            with lock:
+                rows = conn.execute("SELECT data FROM sessions ORDER BY start_iso ASC").fetchall()
+            return self._send(200, "[" + ",".join(r[0] for r in rows) + "]")
         if p == "/api/admin/status":
             return self._send(200, json.dumps({"set": admin_rec() is not None}))
         if p == "/api/sessions":

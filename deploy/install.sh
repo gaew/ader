@@ -17,6 +17,9 @@ systemctl daemon-reload
 systemctl enable --now ader-api
 systemctl restart ader-api
 
+# daily backup of the results database at 02:00 (keeps 30 copies in /var/lib/ader/backups)
+echo "0 2 * * * root bash /opt/ader/deploy/backup.sh >/dev/null 2>&1" > /etc/cron.d/ader-backup
+
 cp "$APP/deploy/nginx-ader.conf" /etc/nginx/snippets/ader.conf
 if ! grep -q "snippets/ader.conf" "$SITE"; then
   # add the include line right after the first "server_name" line of the default site
