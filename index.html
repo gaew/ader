@@ -180,6 +180,8 @@
   #exBig { margin-top:12px; display:none; }
   #exBig img { display:block; width:100%; max-width:520px; margin:0 auto; border-radius:12px; }
   #timeBtns button { padding:12px 2px; }
+  a.sumlink { display:inline-block; background:#7c8cff; color:#fff; text-decoration:none; font-weight:800; font-size:18px; padding:12px 18px; border-radius:12px; }
+  .sumcopy { font-size:16px; }
   #resView .rv-adminbtn { background:transparent; color:var(--muted); border:1px solid var(--line); border-radius:999px; font-size:13px; font-weight:400; padding:5px 12px; margin-left:8px; vertical-align:middle; }
   #resView #rvAdminBar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:12px 0 4px; }
   #resView #rvAdminBar[hidden], #resView #rvDayBar[hidden] { display:none; }
@@ -407,6 +409,10 @@
         <button class="primary" id="btnAgain">↻ ฝึกท่านี้อีกครั้ง</button>
         <button id="btnCsv" hidden>⬇ ดาวน์โหลดผลครั้งนี้ (CSV)</button>
       </div>
+      <div class="row" id="sumLinkRow" style="display:none;margin-top:10px">
+        <a class="sumlink" id="sumLink" href="#" target="_blank" rel="noopener">📊 ดูสรุปผลการฝึก (เปิดหน้าใหม่)</a>
+        <button type="button" class="sumcopy">🔗 คัดลอกลิงก์สรุปผล</button>
+      </div>
     </div>
 
     <div class="card admin-only" id="usersCard">
@@ -501,7 +507,11 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch(e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} },
 };
-const MAP_KEY = 'stepmat9-map-v2';
+// โทรศัพท์/ไอแพดรายงานเลขปุ่มของแผ่นต่างจากคอม (ช่อง 4→6, 6→8, 8→4) จึงแปลงเลขปุ่มกลับให้ตรงกับคอม
+const IS_MOBILE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const MOBILE_BTN = { 3:0, 2:3, 0:2 };   // ปุ่มที่โทรศัพท์รายงาน → ปุ่มเดียวกันบนคอม
+const padBtn = i => IS_MOBILE && MOBILE_BTN[i] !== undefined ? MOBILE_BTN[i] : i;
+const MAP_KEY = IS_MOBILE ? 'stepmat9-map-v2-mobile' : 'stepmat9-map-v2';
 let map = store.get(MAP_KEY, null) || JSON.parse(JSON.stringify(DEFAULT_MAP));
 const saveMap = () => store.set(MAP_KEY, map);
 
@@ -820,7 +830,7 @@ function readActive() {
   const active = new Set(keysDown);
   const pads = [...(navigator.getGamepads ? navigator.getGamepads() : [])].filter(Boolean);
   pads.forEach(p => {
-    p.buttons.forEach((b,i) => { if (b.pressed || b.value > .5) active.add('b'+i); });
+    p.buttons.forEach((b,i) => { if (b.pressed || b.value > .5) active.add('b' + padBtn(i)); });
     p.axes.forEach((v,i) => { if (v > .5) active.add(`a${i}+`); if (v < -.5) active.add(`a${i}-`); });
   });
   return { active, pads };
@@ -2103,7 +2113,7 @@ async function sharedBackfill() {
   for (const h of todo) { if (!await sharedPush(h)) break; }
 }
 let resForced = false;
-const isResMode = () => resForced || location.hash === '#results';
+const isResMode = () => resForced || /^#results(\/|$)/.test(location.hash);
 const gradeOf = p => p >= 90 ? ['ดีมาก','#2fd27a'] : p >= 70 ? ['ดี','#9be15d'] : p >= 50 ? ['พอใช้','#ffd23f'] : ['ควรฝึกเพิ่ม','#ff4d5e'];
 function startResView() {
   if (!sharedDb) { $('resStatus').textContent = 'ดูผลไม่ได้: ต้องเปิดผ่านลิงก์เว็บไซต์ (ไม่ใช่ไฟล์ในเครื่อง)'; return; }
@@ -2156,6 +2166,7 @@ function renderRes() {
   B.innerHTML = `<div class="rv-card">
     ${isNew ? '<div class="rv-new">🔔 ผลใหม่เพิ่งเข้ามา</div>' : ''}${S.lastRecord && String(S.lastRecord.id) === String(L.id) ? '<button type="button" id="rvDl" hidden style="margin-top:10px">⬇ ดาวน์โหลดผลครั้งนี้ (CSV)</button>' : ''}
     <h1 style="font-size:24px;margin-top:6px">${esc(who)}</h1>
+    <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px"><a class="sumlink" style="font-size:15px;padding:8px 14px" href="${esc(sumUrl(who))}" target="_blank" rel="noopener">📊 เปิดสรุปผลหน้าใหม่</a><button type="button" class="sumcopy" data-url="${esc(sumUrl(who))}" style="background:var(--panel);color:var(--text);border:1px solid var(--line)">🔗 คัดลอกลิงก์สรุปผล</button></div>
     <div class="rv-grid">
       <div><b>${mine.length} ครั้ง</b><span>ฝึกทั้งหมด</span></div>
       <div><b>${esc(avgPct)}%</b><span>ถูกต้องเฉลี่ย</span></div>
@@ -2299,6 +2310,8 @@ $('resFile').onchange = async () => {
 };
 function applyMode() {
   const on = isResMode();
+  const m = location.hash.match(/^#results\/(.+)$/);
+  if (m) { let n = m[1]; try { n = decodeURIComponent(n); } catch (x) {} if (rvNorm(n) !== rvNorm(resSel)) { resSel = n; $('resWho').value = n; rvKick(); } }
   document.body.classList.toggle('resmode', on);
   $('resView').hidden = !on;
   if (on) { window.scrollTo(0, 0); startResView(); }
@@ -2352,7 +2365,16 @@ new MutationObserver(() => renderTimeBtns()).observe($('chips'), { childList:tru
 renderTimeBtns(true);
 
 /* ================= ฝึกจบ → เด้งไปหน้าผลของครั้งนั้น ================= */
+const sumUrl = name => location.origin + location.pathname + location.search + '#results/' + encodeURIComponent(String(name || '').trim());
+document.addEventListener('click', async e => {
+  const b = e.target.closest('.sumcopy'); if (!b) return;
+  const url = b.dataset.url || $('sumLink').href, old = b.textContent;
+  try { await navigator.clipboard.writeText(url); b.textContent = '✓ คัดลอกแล้ว'; }
+  catch (x) { prompt('คัดลอกลิงก์นี้', url); }
+  setTimeout(() => { b.textContent = old; }, 2000);
+});
 function popResult(r) {
+  if (r && r.trainee && /^https?:$/.test(location.protocol)) { $('sumLink').href = sumUrl(r.trainee); $('sumLinkRow').style.display = ''; }
   if (!r || !sharedDb) return;
   const row = shareFields(r);
   if (!resRows.some(x => String(x.id) === String(row.id))) resRows.unshift(row);
@@ -2437,7 +2459,7 @@ downloadCsv = function (name, rows) {
 
 document.addEventListener('click', e => {
   if (e.target.closest('.openRes')) { e.preventDefault(); resForced = true; applyMode(); }
-  else if (e.target.closest('#rvBack')) { e.preventDefault(); resForced = false; if (location.hash === '#results') { try { history.replaceState(null, '', location.pathname + location.search); } catch (x) {} } applyMode(); }
+  else if (e.target.closest('#rvBack')) { e.preventDefault(); resForced = false; if (/^#results(\/|$)/.test(location.hash)) { try { history.replaceState(null, '', location.pathname + location.search); } catch (x) {} } applyMode(); }
 });
 </script>
 </body>
