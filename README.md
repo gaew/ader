@@ -7,6 +7,7 @@
 | โปรแกรมฝึก 9 ช่อง (หน้าหลัก) | `index.html` + `voice/` | `/ader/` |
 | ดูผลการฝึก (ในโปรแกรมฝึก) | `index.html#results` | `/ader/#results` |
 | เว็บดูผลอย่างเดียว (แยกจากหน้าฝึก) | `results.html` | `/ader/results.html` |
+| ลิงก์ฝึกอย่างเดียว (ลงชื่อเข้าฝึก ไม่มีปุ่มดูผล แต่ยังส่งผลเข้าระบบ) | `train.html` | `/ader/train.html` หรือ `/ader/#train` |
 | เช็กความพร้อมก่อนฝึก | `readiness_check.html` | `/ader/readiness_check.html` |
 | ประเมินสุขภาพ ก่อน-หลัง | `health_assessment.html` | `/ader/health_assessment.html` |
 | อธิบายผลการฝึก | `training_results.html` | `/ader/training_results.html` |

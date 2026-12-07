@@ -139,6 +139,7 @@
   button.mini { padding:4px 8px; font-size:12px; border-radius:6px; margin:2px 0; }
   button.mini.danger { padding:4px 8px; }
   /* ===== หน้าผลการฝึกออนไลน์ (#results) ===== */
+  body.trainonly .openRes, body.trainonly #sumLinkRow { display:none !important; }
   .devpick { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:6px 0 16px; }
   .devpick button { font-size:18px; font-weight:700; padding:12px 8px; border-radius:12px; border:2px solid var(--line); background:var(--panel); color:var(--text); cursor:pointer; }
   .devpick button.on { border-color:#7c8cff; background:#7c8cff; color:#fff; }
@@ -2391,7 +2392,11 @@ document.addEventListener('click', async e => {
   catch (x) { prompt('คัดลอกลิงก์นี้', url); }
   setTimeout(() => { b.textContent = old; }, 2000);
 });
+// ลิงก์ฝึกอย่างเดียว (#train หรือ train.html): มีแค่ลงชื่อเข้าฝึก ไม่มีปุ่มดูผล แต่ยังส่งผลเข้าระบบเหมือนเดิม
+const TRAIN_ONLY = (() => { try { if (location.hash === '#train') sessionStorage.setItem('stepmat9-trainonly', '1'); return sessionStorage.getItem('stepmat9-trainonly') === '1'; } catch (e) { return location.hash === '#train'; } })();
+document.body.classList.toggle('trainonly', TRAIN_ONLY);
 function popResult(r) {
+  if (TRAIN_ONLY) return;   // ไม่เด้งไปหน้าผล
   if (r && r.trainee && /^https?:$/.test(location.protocol)) { $('sumLink').href = sumUrl(r.trainee); $('sumLinkRow').style.display = ''; }
   if (!r || !sharedDb) return;
   const row = shareFields(r);
