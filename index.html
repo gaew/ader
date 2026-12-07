@@ -139,6 +139,9 @@
   button.mini { padding:4px 8px; font-size:12px; border-radius:6px; margin:2px 0; }
   button.mini.danger { padding:4px 8px; }
   /* ===== หน้าผลการฝึกออนไลน์ (#results) ===== */
+  .devpick { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:6px 0 16px; }
+  .devpick button { font-size:18px; font-weight:700; padding:12px 8px; border-radius:12px; border:2px solid var(--line); background:var(--panel); color:var(--text); cursor:pointer; }
+  .devpick button.on { border-color:#7c8cff; background:#7c8cff; color:#fff; }
   #resView { max-width:760px; margin:0 auto; padding:20px 16px 48px; }
   body.resmode > *:not(#resView):not(script) { display:none !important; }
   body.resmode #resView { display:block !important; }
@@ -221,6 +224,8 @@
     <h1>🦶 StepMat 9</h1>
     <p class="hint" style="text-align:center;margin-top:0">ฝึกก้าวเดินตาราง 9 ช่อง เพื่อการทรงตัวของผู้สูงอายุ</p>
     <button type="button" class="openRes" style="display:block;width:100%;margin:0 0 14px;font-size:18px;padding:12px">📊 ดูผลการฝึก</button>
+    <div class="kplabel">ต่อแผ่นเข้ากับ</div>
+    <div class="devpick"><button type="button" data-dev="pc">💻 คอมพิวเตอร์</button><button type="button" data-dev="mobile">📱 ไอแพด / โทรศัพท์</button></div>
     <div id="loginUser">
       <div class="kplabel">พิมพ์ชื่อ–นามสกุลของคุณ</div>
       <input type="text" id="userNameIn" class="big" placeholder="เช่น สมศรี ใจดี" autocomplete="off">
@@ -509,12 +514,20 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} },
 };
 // โทรศัพท์/ไอแพดรายงานเลขปุ่มของแผ่นต่างจากคอม (ช่อง 4→6, 6→8, 8→4) จึงแปลงเลขปุ่มกลับให้ตรงกับคอม
-const IS_MOBILE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const AUTO_MOBILE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const DEVICE_KEY = 'stepmat9-device';   // 'pc' หรือ 'mobile' ที่ผู้ใช้เลือกในหน้าแรก (ยังไม่เลือก = เดาจากเครื่อง)
+let IS_MOBILE = (() => { try { const v = JSON.parse(localStorage.getItem(DEVICE_KEY)); return v === 'mobile' ? true : v === 'pc' ? false : AUTO_MOBILE; } catch (e) { return AUTO_MOBILE; } })();
 const MOBILE_BTN = { 3:0, 2:3, 0:2 };   // ปุ่มที่โทรศัพท์รายงาน → ปุ่มเดียวกันบนคอม
 const padBtn = i => IS_MOBILE && MOBILE_BTN[i] !== undefined ? MOBILE_BTN[i] : i;
-const MAP_KEY = IS_MOBILE ? 'stepmat9-map-v2-mobile' : 'stepmat9-map-v2';
+let MAP_KEY = IS_MOBILE ? 'stepmat9-map-v2-mobile' : 'stepmat9-map-v2';
 let map = store.get(MAP_KEY, null) || JSON.parse(JSON.stringify(DEFAULT_MAP));
 const saveMap = () => store.set(MAP_KEY, map);
+function setDevice(mobile) {   // เปลี่ยนการอ่านเลขปุ่มให้ตรงกับเครื่องที่ต่อแผ่น
+  IS_MOBILE = !!mobile; store.set(DEVICE_KEY, IS_MOBILE ? 'mobile' : 'pc');
+  MAP_KEY = IS_MOBILE ? 'stepmat9-map-v2-mobile' : 'stepmat9-map-v2';
+  map = store.get(MAP_KEY, null) || JSON.parse(JSON.stringify(DEFAULT_MAP));
+  document.querySelectorAll('.devpick button').forEach(b => b.classList.toggle('on', (b.dataset.dev === 'mobile') === IS_MOBILE));
+}
 
 /* ================= ท่าฝึก ================= */
 const PRESETS = {
@@ -2036,6 +2049,8 @@ $('btnLineTest').onclick = async () => {
 };
 $('btnLineFlush').onclick = () => flushOutbox(false);
 
+document.querySelectorAll('.devpick button').forEach(b => b.onclick = () => setDevice(b.dataset.dev === 'mobile'));
+setDevice(IS_MOBILE);
 fillPresets();
 idleTimer();
 showLogin();
